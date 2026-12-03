@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI स्टूडियो</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0f1020;color:#eef}
+header{padding:16px;font-size:22px;font-weight:700}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 12px}
+button{background:#6c5ce7;color:#fff;border:0;border-radius:8px;padding:10px 14px;font-size:15px;cursor:pointer;white-space:nowrap}
+main{padding:0 16px 40px;max-width:700px;margin:auto}section{display:none}section.on{display:block}
+input,textarea,select{width:100%;margin:6px 0;padding:10px;border-radius:8px;border:1px solid #445;background:#1b1d35;color:#fff;font-size:15px}
+canvas,video,iframe{max-width:100%;border-radius:8px;margin-top:10px;display:block}iframe{width:100%;height:360px;background:#fff;border:0}
+.card{background:#1b1d35;padding:12px;border-radius:10px;margin:8px 0}a{color:#8fd3ff}
+#log{height:280px;overflow:auto}.note{font-size:13px;color:#bbc}
+</style></head><body>
+<header>✨ AI स्टूडियो</header><nav id="nav"></nav><main>
+
+<section data-t="चैट"><div class="card" id="log"></div><input id="msg" placeholder="सवाल लिखें"><button onclick="chat()">भेजें</button>
+<input id="api" placeholder="आपके AI सर्वर का URL (वैकल्पिक)"><p class="note">बिना सर्वर के यह सिर्फ़ टूल बताने वाला डेमो चैट है। सर्वर को {message} भेजा जाता है और {reply} वापस चाहिए। API key इस फाइल में न रखें।</p></section>
+
+<section data-t="वेबसाइट"><input id="sn" placeholder="वेबसाइट / बिज़नेस का नाम"><textarea id="sd" placeholder="विवरण"></textarea><textarea id="ss" placeholder="सेवाएँ (हर लाइन में एक)"></textarea><input id="sc" type="color" value="#6c5ce7"><button onclick="site()">बनाएँ</button> <button onclick="saveSite()">डाउनलोड</button><iframe id="pv" sandbox></iframe></section>
+
+<section data-t="इमेज"><textarea id="it" placeholder="इमेज पर लिखने वाला टेक्स्ट"></textarea><button onclick="img()">पोस्टर बनाएँ</button> <button onclick="saveImg()">डाउनलोड</button><canvas id="ic" width="1080" height="1080"></canvas></section>
+
+<section data-t="वीडियो"><textarea id="vt" rows="7" placeholder="स्क्रिप्ट लिखें, हर लाइन एक सीन"></textarea><select id="vm"><option value="1">1 मिनट</option><option value="4">4 मिनट</option><option value="5">5 मिनट</option></select><button onclick="makeVideo()">वीडियो बनाएँ</button><p class="note">टेक्स्ट-स्लाइड वीडियो (बिना आवाज़)। रिकॉर्डिंग असली समय लेती है; स्क्रीन खुली रखें।</p><canvas id="vc" width="1280" height="720"></canvas><div id="vo"></div></section>
+
+<section data-t="शॉर्ट्स"><p>अपना वीडियो चुनें:</p><input type="file" id="vf" accept="video/*"><input id="vl" placeholder="या अपने वीडियो फाइल का सीधा लिंक (.mp4)"><input id="st" type="number" min="0" value="0" placeholder="शुरू (सेकंड)"><input id="ln" type="number" min="5" max="60" value="30" placeholder="लंबाई (सेकंड)"><button onclick="short()">9:16 शॉर्ट बनाएँ</button><p class="note">सिर्फ़ अपना या अनुमति वाला वीडियो इस्तेमाल करें। कुछ फ़ोन ब्राउज़र (खासकर iPhone) में यह काम नहीं कर सकता।</p><video id="src" playsinline hidden></video><canvas id="hc" width="720" height="1280"></canvas><div id="ho"></div></section>
+
+<section data-t="सोशल"><input id="tp" placeholder="वीडियो का विषय"><button onclick="tags()">हैशटैग बनाएँ</button><textarea id="cap" rows="5"></textarea><button onclick="copy()">कॉपी करें</button>
+<div class="card"><a target="_blank" href="https://studio.youtube.com">YouTube Studio खोलें</a><br><br><a target="_blank" href="https://www.facebook.com">Facebook खोलें</a><br><br><a target="_blank" href="https://www.instagram.com">Instagram खोलें</a></div><p class="note">ऑटो-अपलोड अभी चालू नहीं है। इसके लिए सर्वर और YouTube / Meta की आधिकारिक API अनुमति चाहिए। हैशटैग से वायरल होने की गारंटी नहीं होती।</p></section>
+
+<section data-t="पेमेंट"><input id="pl" placeholder="अपना Razorpay / पेमेंट लिंक (https://...)"><input id="pr" type="number" value="199" placeholder="कीमत ₹"><button onclick="pay()">पेमेंट पेज खोलें</button><p class="note">कीमत आपके पेमेंट लिंक में सेट होती है; यहाँ की कीमत सिर्फ़ दिखाने के लिए है। भुगतान की पुष्टि के लिए सर्वर चाहिए।</p><div class="card" id="pi"></div></section>
+<section data-t="अपलोड/शेयर"><input type="file" id="uf" accept="video/*"><textarea id="uc" rows="4">#viral #trending #shorts #reels #india</textarea><button onclick="shareV()">वीडियो शेयर करें</button><div class="card"><a target="_blank" href="https://studio.youtube.com">YouTube</a> · <a target="_blank" href="https://www.facebook.com">Facebook</a> · <a target="_blank" href="https://www.instagram.com">Instagram</a> · <a target="_blank" href="https://x.com">X</a> · <a target="_blank" href="https://www.linkedin.com">LinkedIn</a> · <a target="_blank" href="https://web.telegram.org">Telegram</a> · <a target="_blank" href="https://web.whatsapp.com">WhatsApp</a></div><p class="note">पोस्ट आपको खुद करनी होगी। अपने-आप अपलोड के लिए सर्वर और आधिकारिक API चाहिए।</p></section>
+
+<section data-t="ऐप"><input id="an" placeholder="ऐप का नाम"><button onclick="app()">लिस्ट ऐप बनाएँ और डाउनलोड करें</button><p class="note">यह एक सादा टू-डू लिस्ट वेब ऐप (HTML) बनाता है। पेज बंद करने पर लिस्ट मिट जाती है।</p></section>
+
+<section data-t="बेसिक काम"><input id="a1" type="number" placeholder="पहली संख्या"><select id="op"><option>+</option><option>-</option><option>×</option><option>÷</option></select><input id="a2" type="number" placeholder="दूसरी संख्या"><button onclick="calc()">हिसाब करें</button><div class="card" id="ans"></div><textarea rows="6" placeholder="नोट्स लिखें"></textarea></section>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+const secs=[...document.querySelectorAll('section')];
+function show(n){secs.forEach((s,i)=>s.classList.toggle('on',i==n))}
+secs.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.dataset.t;b.onclick=()=>show(i);$('nav').appendChild(b)});show(0);
+function say(t){const p=document.createElement('p');p.textContent=t;$('log').appendChild(p);$('log').scrollTop=1e9}
+async function chat(){const m=$('msg').value.trim();if(!m)return;$('msg').value='';say('आप: '+m);
+if($('api').value){try{const r=await fetch($('api').value,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:m})});if(!r.ok)throw 0;say('AI: '+(await r.json()).reply)}catch(e){say('सर्वर से जवाब नहीं मिला।')}return}
+const k=[['वेबसाइट','वेबसाइट'],['इमेज','इमेज'],['शॉर्ट','शॉर्ट्स'],['वीडियो','वीडियो'],['हैशटैग','सोशल'],['पेमेंट','पेमेंट']].find(x=>m.includes(x[0]));
+say(k?'सहायक: ऊपर "'+k[1]+'" टैब खोलें।':'सहायक: वेबसाइट, इमेज, वीडियो, शॉर्ट, हैशटैग या पेमेंट के बारे में लिखें।')}
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let html='';
+function site(){const n=esc($('sn').value||'मेरी वेबसाइट');html=`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${n}</title><body style="margin:0;font-family:sans-serif"><div style="background:${$('sc').value};color:#fff;padding:40px 20px"><h1>${n}</h1><p>${esc($('sd').value)}</p></div><div style="padding:20px"><h2>हमारी सेवाएँ</h2><ul>${$('ss').value.split('\n').filter(Boolean).map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div></body>`;$('pv').srcdoc=html}
+function dl(url,name){const a=document.createElement('a');a.href=url;a.download=name;a.click()}
+function saveSite(){if(!html)site();dl(URL.createObjectURL(new Blob([html],{type:'text/html'})),'website.html')}
+function draw(c,text,h){const x=c.getContext('2d'),W=c.width,H=c.height,g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,`hsl(${h},70%,35%)`);g.addColorStop(1,`hsl(${h+60},70%,20%)`);x.fillStyle=g;x.fillRect(0,0,W,H);x.fillStyle='#fff';x.font='bold 60px sans-serif';x.textAlign='center';
+let lines=[],l='';text.split(/\s+/).forEach(w=>{if(x.measureText(l+' '+w).width>W-120&&l){lines.push(l);l=w}else l=l?l+' '+w:w});lines.push(l);lines.forEach((t,i)=>x.fillText(t,W/2,H/2+(i-(lines.length-1)/2)*80,W-80))}
+function img(){draw($('ic'),$('it').value||'आपका टेक्स्ट',Math.random()*360)}
+function saveImg(){dl($('ic').toDataURL(),'poster.png')}
+let busy=false;
+function recorder(stream,out,name){const type=['video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));const r=new MediaRecorder(stream,type?{mimeType:type}:{}),d=[];r.ondataavailable=e=>d.push(e.data);r.onstop=()=>{busy=false;const t=r.mimeType.includes('mp4')?'mp4':'webm',u=URL.createObjectURL(new Blob(d,{type:r.mimeType}));$(out).innerHTML=`<video controls src="${u}"></video><a href="${u}" download="${name}.${t}">डाउनलोड करें</a>`};r.start(1000);return r}
+function makeVideo(){const s=$('vt').value.split('\n').filter(t=>t.trim());if(busy)return;if(!s.length)return alert('स्क्रिप्ट लिखें');busy=true;const c=$('vc'),total=$('vm').value*60000;draw(c,s[0],200);const r=recorder(c.captureStream(30),'vo','video'),t0=Date.now();
+const iv=setInterval(()=>{const e=Date.now()-t0;if(e>=total){clearInterval(iv);r.stop();return}const i=Math.floor(e/total*s.length);draw(c,s[i],200+i*40);c.getContext('2d').fillRect(0,710,1280*e/total,10);$('vo').textContent='बन रहा है: '+Math.floor(e/total*100)+'%'},100)}
+async function short(){let f=$('vf').files[0];const v=$('src'),c=$('hc');if(busy)return;const link=$('vl').value.trim();if(!f&&!link)return alert('वीडियो चुनें');busy=true;
+try{if(!f){const q=await fetch(link);if(!q.ok)throw 0;f=await q.blob()}v.src=URL.createObjectURL(f);await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=no});const start=Math.max(0,+$('st').value),len=Math.min(60,Math.max(5,+$('ln').value));if(start>=v.duration)throw 0;if(start>0){await new Promise(ok=>{v.onseeked=ok;v.currentTime=start})}
+await v.play();const s=c.captureStream(30);const cap=v.captureStream||v.mozCaptureStream;if(cap)cap.call(v).getAudioTracks().forEach(t=>s.addTrack(t));const r=recorder(s,'ho','short'),x=c.getContext('2d');$('ho').textContent='बन रहा है…';
+const iv=setInterval(()=>{const k=Math.max(720/v.videoWidth,1280/v.videoHeight),w=v.videoWidth*k,h=v.videoHeight*k;x.drawImage(v,(720-w)/2,(1280-h)/2,w,h);if(v.ended||v.currentTime>=start+len){clearInterval(iv);v.pause();r.stop()}},33)}catch(e){busy=false;alert('वीडियो नहीं खुला। YouTube/Facebook/Instagram के पेज लिंक यहाँ काम नहीं करते; फाइल चुनें।')}}
+function tags(){const t=$('tp').value.trim()||'वीडियो';const w=t.replace(/[^\p{L}\p{M}\p{N}]+/gu,'');$('cap').value=`${t} 🔥\n\n#${w} #viral #trending #shorts #reels #youtubeshorts #explore #india #hindi`}
+async function copy(){try{await navigator.clipboard.writeText($('cap').value);alert('कॉपी हो गया')}catch(e){$('cap').select()}}
+function pay(){const u=$('pl').value.trim();if(!u.startsWith('https://'))return alert('सही https पेमेंट लिंक डालें');$('pi').textContent='प्लान: ₹'+$('pr').value;window.open(u,'_blank','noopener')}
+async function shareV(){const f=$('uf').files[0];if(!f)return alert('वीडियो चुनें');if(!navigator.canShare||!navigator.canShare({files:[f]}))return alert('यहाँ सीधा शेयर नहीं होता। ऐप खोलकर अपलोड करें।');try{await navigator.share({files:[f],text:$('uc').value})}catch(e){}}
+function app(){const n=esc($('an').value||'मेरा ऐप');const s='<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>'+n+'</title><body style="font-family:sans-serif;padding:20px"><h1>'+n+'</h1><input id="i"><button onclick="if(i.value){l.appendChild(document.createElement(\'li\')).textContent=i.value;i.value=\'\'}">जोड़ें</button><ul id="l"></ul>';dl(URL.createObjectURL(new Blob([s],{type:'text/html'})),'app.html')}
+function calc(){const a=+$('a1').value,b=+$('a2').value,o=$('op').value;$('ans').textContent=o=='+'?a+b:o=='-'?a-b:o=='×'?a*b:b?a/b:'शून्य से भाग नहीं होता'}
+</script></body></html>
